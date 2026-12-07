@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Lina ❤️</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: radial-gradient(circle, #16051c, #030208 70%);
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  height: 100vh;
+  height: 100svh;
+  width: 100%;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+h2 {
+  color: #ff69d4;
+  text-shadow: 0 0 15px #ff00aa;
+  font-size: clamp(20px, 5vw, 28px);
+  margin: 0;
+}
+
+input {
+  width: min(85%, 320px);
+  padding: 12px 18px;
+  border-radius: 30px;
+  border: 1px solid #ff45cc;
+  background: transparent;
+  color: white;
+  font-size: 16px;
+  text-align: center;
+  outline: none;
+}
+
+button {
+  padding: 12px 25px;
+  border-radius: 30px;
+  border: none;
+  color: white;
+  background: #ff1493;
+  box-shadow: 0 0 15px #ff1493;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#message {
+  color: #ff8bdc;
+  font-size: 14px;
+  min-height: 18px;
+  text-align: center;
+}
+
+#stage {
+  display: none;
+  position: relative;
+  width: min(90vw, 430px);
+  height: min(55svh, 430px);
+  align-items: center;
+  justify-content: center;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+#heart {
+  fill: none;
+  stroke: #ff1493;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  filter: drop-shadow(0 0 7px currentColor);
+}
+
+#name {
+  font-size: 25px;
+  fill: white;
+  text-anchor: middle;
+  opacity: 0;
+  filter: drop-shadow(0 0 8px #ff36b9);
+}
+
+@media (max-height: 650px) {
+  .container {
+    gap: 6px;
+  }
+
+  #stage {
+    height: 46svh;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>Enter Her Name ❤️</h2>
+
+  <input id="nameInput" placeholder="Enter Lina or Leena">
+
+  <button id="unlockButton">Unlock ❤️</button>
+
+  <div id="message"></div>
+
+  <div id="stage">
+    <svg viewBox="0 0 300 270">
+
+      <!-- One continuous heart outline, revealed progressively -->
+      <path id="heart"
+        d="M150 245
+           C130 225 25 155 25 83
+           C25 22 103 5 150 67
+           C197 5 275 22 275 83
+           C275 155 170 225 150 245 Z"/>
+
+      <text id="name" x="150" y="150"></text>
+
+    </svg>
+  </div>
+
+</div>
+
+<script>
+const acceptedNames = [
+  "lina",
+  "leena",
+  "لينا",
+  "Лина",
+  "Λίνα",
+  "Λινα",
+  "リナ",
+  "리나",
+  "लीना",
+  "לינה",
+  "丽娜",
+  "莉娜",
+  "লিনা",
+  "ลีนา"
+];
+
+const colors = [
+  "#ff1493",
+  "#ff5533",
+  "#ffd700",
+  "#00ff99",
+  "#00ccff",
+  "#8a5cff",
+  "#ff44ee"
+];
+
+const input = document.getElementById("nameInput");
+const button = document.getElementById("unlockButton");
+const stage = document.getElementById("stage");
+const message = document.getElementById("message");
+const heart = document.getElementById("heart");
+const nameText = document.getElementById("name");
+
+let colorTimer;
+let drawTimer;
+let colorIndex = 0;
+
+function normalizeName(value) {
+  return value
+    .normalize("NFKC")
+    .toLocaleLowerCase()
+    .replace(/[\u0640]/g, "")
+    .replace(/[\s._-]/g, "");
+}
+
+function unlock() {
+  clearTimeout(colorTimer);
+  clearTimeout(drawTimer);
+
+  const enteredName = input.value.trim();
+
+  const allowed = acceptedNames.map(normalizeName);
+
+  stage.style.display = "none";
+  message.textContent = "";
+
+  if (!allowed.includes(normalizeName(enteredName))) {
+    message.textContent = "🔒 This heart isn't for you.";
+    return;
+  }
+
+  message.textContent = "A little heart, just for you 💖";
+
+  stage.style.display = "flex";
+
+  nameText.textContent = enteredName;
+  nameText.style.opacity = "0";
+
+  // Reset the drawing to its starting point
+  heart.style.transition = "none";
+  heart.style.strokeDashoffset = "1000";
+  heart.style.stroke = colors[0];
+  heart.style.color = colors[0];
+
+  colorIndex = 0;
+
+  // Allow browser to apply reset before drawing
+  requestAnimationFrame(() => {
+    requestAnimationFrame(startDrawing);
+  });
+}
+
+function startDrawing() {
+  const duration = 6000;
+
+  heart.style.transition =
+    `stroke-dashoffset ${duration}ms linear`;
+
+  heart.style.strokeDashoffset = "0";
+
+  // Color changes with varying pauses while drawing
+  changeColor();
+
+  drawTimer = setTimeout(() => {
+    clearTimeout(colorTimer);
+
+    // Heart is now fully drawn; hold final color
+    nameText.style.opacity = "1";
+    nameText.style.transition = "opacity 1.5s ease";
+  }, duration);
+}
+
+function changeColor() {
+  if (heart.style.strokeDashoffset === "0" &&
+      !drawTimer) return;
+
+  const color = colors[colorIndex % colors.length];
+
+  heart.style.stroke = color;
+  heart.style.color = color;
+
+  colorIndex++;
+
+  const randomPause = 700 + Math.random() * 1800;
+
+  colorTimer = setTimeout(() => {
+    if (heart.style.strokeDashoffset !== "0") {
+      changeColor();
+    }
+  }, randomPause);
+}
+
+button.addEventListener("click", unlock);
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    unlock();
+  }
+});
+</script>
+
+</body>
+</html>
